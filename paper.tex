@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,hmargin=22mm,vmargin=21mm]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Counting Hardin's binary grids by column changes},pdfauthor={Zhang Weizhi}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Counting Hardin's binary grids by column changes}
+\author{Zhang Weizhi\\[-1pt]\small Capital Medical University}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+R. H. Hardin recorded an empirical count of rectangular binary grids
+whose horizontal differences increase weakly down each column boundary
+and whose vertical pairwise minima increase weakly along each row boundary.
+We show that a column can lose a top bit and gain a bottom block, each at
+most once across the entire grid. Counting the possible positions of these
+changes gives Hardin's formula for every grid size in OEIS A250656.
+\end{abstract}
+
+\section{Which columns can follow one another?}
+For integers \(n,k\ge1\), consider grids with \(n+1\) rows and \(k+1\)
+columns, filled with zeros and ones. Rows run from top to bottom, columns
+from left to right. Each adjacent square
+\(\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)\) must satisfy
+\[
+ b-a\le d-c,\qquad \min(a,c)\le\min(b,d).
+\]
+Checking successive pairs gives the two monotonicity conditions in
+Hardin's definition \cite{hardin}. Let \(T(n,k)\) count the grids with
+their given orientation.
+
+\begin{theorem}\label{main}
+For \(n,k\ge1\), \(T(n,k)=2^{n-1}(k+1)(k+4)-k\).
+\end{theorem}
+
+\begin{lemma}\label{moves}
+In passing from one column to the next, the following operations may
+each be used or omitted. All conditions refer to the old column.
+\begin{enumerate}
+\item If its first two entries are \(10\), change its top \(1\) to \(0\).
+Call this a deletion.
+\item Choose a nonempty suffix consisting of zeros and turn every bit
+in that suffix to \(1\). Call this a gain.
+\end{enumerate}
+These choices give exactly the legal transitions, including a simultaneous
+deletion and gain when both conditions hold.
+\end{lemma}
+\begin{proof}
+For old and new columns \(u,v\), the differences \(v_i-u_i\) form a
+nondecreasing list with values in \(\{-1,0,1\}\). Thus the negative
+differences occupy a prefix and the positive ones a suffix. The minimum
+condition requires every adjacent vertical pair \(11\) in \(u\) to remain
+\(11\) in \(v\). Two negative differences would destroy the top such pair.
+One negative difference requires the old second bit to be zero, since the
+old top bit is one. Every positive difference flips an old zero.
+Conversely, the listed operations give differences in the required order.
+The only old one that can disappear has no neighboring old one, so every
+old pair \(11\) survives. This proves sufficiency as well.
+\end{proof}
+
+\begin{lemma}\label{once}
+Across the entire grid, there is at most one gain and at most one deletion.
+\end{lemma}
+\begin{proof}
+Every gain sets the bottom bit to one. A deletion only affects the top
+and the height is at least two, so the bottom bit stays one thereafter.
+For a second deletion to occur, the top bit would have to return to one
+after the first deletion. A gain reaching the top changes a whole column
+of zeros into ones. From the all-one column neither operation is possible,
+which rules out the second deletion.
+\end{proof}
+
+\newpage
+\section{Counting the changes}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Write \(h=n+1\) and \(A=2^{h-2}\). There are \(k\) column boundaries.
+Omitting repeated consecutive columns leaves the initial column and at
+most two changing boundaries by Lemma~\ref{once}. For fixed positions of
+the changing boundaries we count the resulting column sequences.
+
+\smallskip\noindent
+\textit{No change.} Any initial column works, giving \(2^h=4A\) choices.
+
+\smallskip\noindent
+\textit{One changing boundary.} A deletion alone requires the prefix
+\(10\), leaving \(A\) choices. For a gain alone of length \(q\), the last
+\(q\) bits must be zero, leaving \(2^{h-q}\) choices. Summing over
+\(1\le q\le h\) gives \(2^h-1=4A-1\).
+
+For a simultaneous deletion and gain, the initial prefix is \(10\).
+If \(1\le q\le h-2\), the prefix and suffix are disjoint, so the count
+over these lengths is
+\[
+ S=\sum_{q=1}^{h-2}2^{h-2-q}=2^{h-2}-1=A-1.
+\]
+For \(h=2\) the sum is empty and both sides are zero. For \(q=h-1\)
+there is one more choice, a top one followed entirely by zeros.
+A gain of length \(h\) requires the top bit to be zero and precludes
+deletion. The simultaneous count is \(S+1=A\). Thus the three one-boundary
+counts sum to \(6A-1\).
+
+\smallskip\noindent
+\textit{Two changing boundaries.} Each operation occurs once, at a
+different boundary. If deletion comes first, it changes the prefix \(10\)
+to \(00\). For a subsequent gain of length \(1\le q\le h-2\), the
+initial suffix must be zero, giving \(S\) choices in total as above.
+For each of \(q=h-1\) and \(q=h\), all bits below the initial top one
+must be zero. This gives one initial column for each length. The two
+lengths give different final columns, for a total of \(S+2=A+1\).
+
+If the gain comes first, the next deletion requires the resulting prefix
+to be \(10\). The gain cannot reach the second bit, since it would set
+that bit to one. It therefore preserves an initial prefix \(10\) and has
+length \(1\le q\le h-2\). For each length the last \(q\) initial bits
+must be zero, giving \(S=A-1\) choices in total. Together the two orders
+give \(2A\) possibilities.
+
+Each grid determines its initial column, the changing boundaries, and
+the bits flipped at each. Conversely these data reconstruct the grid,
+by copying columns at all other boundaries. A single boundary can be
+chosen in \(k\) ways and a pair in \(\binom{k}{2}\) ways. Hence
+\[
+ T(n,k)=4A+(6A-1)k+2A\binom{k}{2}
+        =A(k+1)(k+4)-k. \qedhere
+\]
+\end{proof}
+
+\noindent
+For six columns, \(k=5\) gives \(27\cdot2^n-5\), the expression
+suggested by N. J. A. Sloane in A250653 \cite{six}.
+
+\paragraph{Computational verification.}
+The companion script checks every grid with both dimensions between
+2 and 4. A second count extends each admissible column sequence by every
+column satisfying the two local inequalities, for heights 2 through 8
+and widths 1 through 41. Both counts agree with the formula; at width
+one the extension gives the \(2^h\) possible single columns.
+
+\paragraph{Acknowledgments and AI assistance.}
+Zhang Weizhi initiated this investigation. OpenAI Codex (GPT-6) derived the
+argument, checked its cases, wrote and ran the verifier, and drafted this
+note. Independent human review of the proof has not been recorded.
+
+\small
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
